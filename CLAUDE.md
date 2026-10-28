@@ -56,3 +56,11 @@ On Windows, ad-hoc scripts that print answers need `PYTHONIOENCODING=utf-8`: ans
 - **No external requests from the page:** fonts are system stacks (no Google Fonts or CDNs), and Streamlit and ChromaDB telemetry are disabled. `.streamlit/config.toml` binds to `127.0.0.1`.
 - **Never run ChromaDB as a server** (`chroma run`, `HttpClient`). The CI-ignored chromadb advisories are only safe because the app uses the embedded `PersistentClient` (see SECURITY.md).
 - **Git:** policy PDFs, `.env`, `data/`, databases and logs are git-ignored and must stay that way. `policy_docs/to_import/README.txt` is the only tracked file in that folder, and the importer skips it.
+
+## Repository and publishing
+
+- Public repo: `TM-541/AI-Secure-Policy-RAG-Assistant`. Commits are authored with the GitHub noreply address set in the repo-local git config. Don't commit with a personal email, and don't add AI co-author trailers. History is public and PR refs are permanent on GitHub, so a leaked email or secret can't be removed by rewriting `main` alone.
+- `main` is branch-protected: force-pushes and deletion are blocked, and the CI `test` check is required on PRs.
+- Dependabot opens one grouped PR per ecosystem. Apply its version bumps in a local commit, push, then close the PR rather than merging it on github.com: web merges are stamped with the account's primary email.
+- On Windows the GitHub CLI may not be on PATH in older shells; call `"C:\Program Files\GitHub CLI\gh.exe"`.
+- `pip install -r requirements.txt` fails with `WinError 32` while `streamlit run` is active (Windows locks `streamlit.exe`). Stop the app first.
