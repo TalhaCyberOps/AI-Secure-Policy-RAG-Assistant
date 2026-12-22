@@ -35,4 +35,6 @@ CI runs `pip-audit` on every push. The advisories below are suppressed after rev
 
 No patched chromadb release exists yet. **Never run `chroma run` or expose ChromaDB over HTTP with this project's data** while these remain open. Re-check when a fix ships, then remove the ignores from `.github/workflows/ci.yml`.
 
+The audit also currently reports `CVE-2026-137940` in Pillow 13.0.0 and `PYSEC-2026-4403`, `PYSEC-2026-4404`, `PYSEC-2026-4405`, and `PYSEC-2026-4406` in orjson 3.13.0. As of 2026-12-22, `pip-audit` reports no fix versions for these findings. They are intentionally not ignored, so CI will fail until patched versions are available or the findings are assessed and documented.
+
 See the **Security model** section of the README for the defences in place.
