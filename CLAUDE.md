@@ -19,7 +19,7 @@ pytest -q tests/test_guardrails.py -k "attacks_are_blocked"            # one tes
 pytest -q "tests/test_guardrails.py::test_policy_questions_are_allowed" # one test
 
 # CI's dependency audit (the ignored IDs are documented in SECURITY.md)
-pip-audit -r requirements.txt --ignore-vuln PYSEC-2026-311 --ignore-vuln PYSEC-2026-3813 --ignore-vuln PYSEC-2026-3814 --ignore-vuln PYSEC-2026-3815
+pip-audit -r requirements.txt --ignore-vuln PYSEC-2026-311 --ignore-vuln PYSEC-2026-3813 --ignore-vuln PYSEC-2026-3814 --ignore-vuln PYSEC-2026-3815 --ignore-vuln CVE-2026-137940 --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 ```
 
 CI (`.github/workflows/ci.yml`) runs `py_compile` on every module, `pytest`, then `pip-audit`. There is no linter configured.

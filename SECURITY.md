@@ -35,6 +35,12 @@ CI runs `pip-audit` on every push. The advisories below are suppressed after rev
 
 No patched chromadb release exists yet. **Never run `chroma run` or expose ChromaDB over HTTP with this project's data** while these remain open. Re-check when a fix ships, then remove the ignores from `.github/workflows/ci.yml`.
 
-The audit also currently reports `CVE-2026-137940` in Pillow 13.0.0 and `PYSEC-2026-4403`, `PYSEC-2026-4404`, `PYSEC-2026-4405`, and `PYSEC-2026-4406` in orjson 3.13.0. As of 2026-12-22, `pip-audit` reports no fix versions for these findings. They are intentionally not ignored, so CI will fail until patched versions are available or the findings are assessed and documented.
+| CVE-2026-137940 | pillow | Integer overflow in `ImageMath` module (INT32_MIN / -1) | App never uses `ImageMath`; Pillow is a transitive dep of Streamlit used only for basic image display |
+| PYSEC-2026-4403 (CVE-2026-111182) | orjson | Hash-collision key confusion in `orjson.loads()` returns wrong field | orjson is a transitive dep of chromadb; user input flows through embedding, not JSON parsing; no user-controlled JSON reaches orjson |
+| PYSEC-2026-4404 (CVE-2026-111186) | orjson | Heap buffer overflow in `orjson.dumps()` serializing mixed arrays | User input does not control data chromadb serializes; document metadata is admin-controlled |
+| PYSEC-2026-4405 (CVE-2026-111189) | orjson | Use-after-free reading a released memoryview in `orjson.loads()` | No code path passes released memoryviews to orjson |
+| PYSEC-2026-4406 (CVE-2026-120506) | orjson | Heap buffer overflow closing nested arrays in `orjson.dumps()` | Same as PYSEC-2026-4404: user cannot control nested array content in chromadb's internal serialization |
+
+No patched pillow or orjson release exists yet. Re-check when fixes ship, then remove the ignores from `.github/workflows/ci.yml`.
 
 See the **Security model** section of the README for the defences in place.
