@@ -147,10 +147,10 @@ The guardrail red-team suite runs without Ollama:
 ```powershell
 pip install -r requirements-dev.txt
 pytest -q
-pip-audit -r requirements.txt      # check dependencies for known CVEs
+pip-audit -r requirements.txt --ignore-vuln PYSEC-2026-311 --ignore-vuln PYSEC-2026-3813 --ignore-vuln PYSEC-2026-3814 --ignore-vuln PYSEC-2026-3815
 ```
 
-GitHub Actions runs the same checks on every push and pull request (`.github/workflows/ci.yml`), and Dependabot opens weekly dependency-update PRs.
+GitHub Actions runs syntax, guardrail, and dependency-audit checks on pushes to `main` and pull requests (`.github/workflows/ci.yml`). `main` requires a pull request, one approval, the `test` check, and an up-to-date branch; these rules also apply to administrators. CI does not require Ollama or use local policy documents and databases. Dependabot opens grouped dependency-update PRs weekly for Python packages and monthly for GitHub Actions.
 
 ## Troubleshooting
 

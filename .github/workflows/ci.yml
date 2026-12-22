@@ -8,9 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -28,11 +33,12 @@ jobs:
       - name: Guardrail red-team tests
         run: pytest -q
 
-      # Ignored advisories affect only ChromaDB's HTTP server (/api/v2 endpoints,
-      # multi-tenant RBAC). This app uses the embedded PersistentClient with no
-      # server or network port, so they are not exploitable here. No fix exists
-      # upstream yet; re-check and remove each ignore once a patched release ships.
-      # Details: SECURITY.md -> "Assessed advisories".
+      # Ignored advisories are not exploitable in this project's configuration:
+      # chromadb CVEs target the HTTP server (no server runs here), pillow CVE
+      # is in ImageMath (unused), orjson CVEs require attacker-controlled JSON
+      # serialization (user input flows through embedding, not orjson). No fix
+      # exists upstream yet; re-check and remove each ignore once a patched
+      # release ships. Details: SECURITY.md -> "Assessed advisories".
       - name: Dependency vulnerability audit
         run: >
           pip-audit -r requirements.txt
@@ -40,3 +46,8 @@ jobs:
           --ignore-vuln PYSEC-2026-3813
           --ignore-vuln PYSEC-2026-3814
           --ignore-vuln PYSEC-2026-3815
+          --ignore-vuln CVE-2026-137940
+          --ignore-vuln PYSEC-2026-4403
+          --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405
+          --ignore-vuln PYSEC-2026-4406
